@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Data Leak & Security Monitor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <div id="toast-container"></div>
+
+    <!-- Login/Signup View -->
+    <div id="auth-view" class="view active-view">
+        <div class="auth-container card">
+            <div class="logo-icon text-center" style="font-size: 3rem; color: var(--accent-blue);">🛡️</div>
+            <h1 class="text-center" data-i18n="authTitle">Personal Data Leak & Security Monitor</h1>
+            <p class="text-center text-secondary mb-2" data-i18n="authSubtitle">Login to access the advanced security dashboard.</p>
+            <div class="auth-tabs">
+                <button id="tab-login" class="active" data-i18n="loginTab">Login</button>
+                <button id="tab-signup" data-i18n="signupTab">Sign Up</button>
+            </div>
+            <form id="auth-form" class="mt-2">
+                <input type="text" id="auth-username" placeholder="Username" required data-i18n-placeholder="usernamePlaceholder" />
+                <input type="password" id="auth-password" class="mt-1" placeholder="Password" required data-i18n-placeholder="passwordPlaceholder" />
+                <button type="submit" id="auth-submit" class="btn-primary mt-2" data-i18n="loginBtn">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main App Wrapper -->
+    <div id="app-wrapper" class="view hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <span class="logo-icon" style="color: var(--accent-blue);">🛡️</span>
+                <h2>Monitor</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-target="leak-checker-view">🏠 Home</button>
+                <button class="nav-btn" data-target="dashboard-view">📊 Dashboard</button>
+                <button class="nav-btn" data-target="tools-view">🛠️ Tools</button>
+                <button class="nav-btn" data-target="reports-view">📑 Reports</button>
+                <button class="nav-btn" onclick="alert('Settings feature coming soon!')">⚙️ Settings</button>
+                <button class="nav-btn" onclick="alert('Profile feature coming soon!')">👤 Profile</button>
+            </nav>
+            <div class="sidebar-footer">
+                <button id="logout-btn" class="nav-btn text-danger">🚪 Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Topbar -->
+            <header class="topbar">
+                <div class="user-info">
+                    <span id="welcome-text">Welcome, </span> <strong id="logged-in-user">User</strong>
+                </div>
+                <div class="topbar-actions">
+                    <button id="lang-toggle" class="btn-secondary">English / Hindi</button>
+                </div>
+            </header>
+
+            <div class="content-container">
+                
+                <!-- Home Screen (Leak Checker) View -->
+                <section id="leak-checker-view" class="content-view active-content">
+                    <div class="header-action text-center mb-2" style="display:block;">
+                        <h2 style="font-size: 2.5rem; color: var(--accent-blue);">Personal Data Leak Checker</h2>
+                        <p class="text-secondary mt-1">Enter your email to scan deep web and public databases.</p>
+                    </div>
+                    
+                    <div class="card search-section" style="max-width: 600px; margin: 0 auto;">
+                        <input type="email" id="emailInput" placeholder="Enter email address..." />
+                        <button id="checkBtn" class="btn-primary">Check Security</button>
+                    </div>
+
+                    <div id="resultsArea" class="hidden mt-2">
+                        <div id="loading" class="hidden">
+                            <div class="spinner"></div>
+                            <p class="text-center mt-1">Analyzing databases...</p>
+                        </div>
+
+                        <!-- Scan Report Container -->
+                        <div id="report-container">
+                            
+                            <!-- Result Dashboard Screen -->
+                            <div id="dashboard" class="dashboard-grid hidden mb-2">
+                                <div class="card stat-card" style="grid-column: span 2;">
+                                    <h3>Security Score</h3>
+                                    <div class="circular-progress" id="scoreCircle">
+                                        <div id="securityScore" class="progress-value">--%</div>
+                                    </div>
+                                </div>
+                                <div class="card stat-card">
+                                    <h3>Breaches Found</h3>
+                                    <div id="breachCount" class="score-value" style="margin: auto 0;">--</div>
+                                </div>
+                                <div class="card stat-card">
+                                    <h3>Risk Level</h3>
+                                    <div id="riskLevel" class="score-value" style="margin: auto 0;">--</div>
+                                </div>
+                            </div>
+
+                            <div id="darkWebWarning" class="warning-banner hidden mb-2">
+                                ⚠️ <strong>Possible Dark Web Exposure:</strong> Your data may have been circulated on the dark web.
+                            </div>
+
+                            <!-- AI Security Advisor Panel (Chat UI) -->
+                            <div id="aiAdvisor" class="card mb-2 hidden">
+                                <h3>🤖 AI Security Advisor</h3>
+                                <div class="chat-container mt-1">
+                                    <div class="chat-avatar">AI</div>
+                                    <div class="chat-bubble" id="aiAdvisorText">Analyzing...</div>
+                                </div>
+                            </div>
+
+                            <!-- Breach Details Section (Expandable Cards) -->
+                            <div id="breachDetails" class="mb-2 hidden">
+                                <h3>Detailed Breach Report</h3>
+                                <div id="breachList" class="mt-1"></div>
+                            </div>
+
+                            <!-- Action Center -->
+                            <div id="autoRecovery" class="card mb-2 hidden">
+                                <h3>🛡️ Action Center</h3>
+                                <ul class="recovery-list mt-1" id="recoveryList"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Advanced Security Dashboard View -->
+                <section id="dashboard-view" class="content-view hidden">
+                    <div class="header-action">
+                        <h2>Security Dashboard (Advanced)</h2>
+                    </div>
+                    
+                    <div class="dashboard-grid">
+                        <div class="card stat-card">
+                            <h3>Global Security Score</h3>
+                            <div class="score-value risk-low" id="dash-score">--%</div>
+                        </div>
+                        <div class="card stat-card">
+                            <h3>Total Scans Performed</h3>
+                            <div class="score-value" id="dash-scans">0</div>
+                        </div>
+                        <div class="card stat-card">
+                            <h3>Active Alerts</h3>
+                            <div class="score-value text-danger" id="dash-alerts">0</div>
+                        </div>
+                    </div>
+
+                    <div class="card mt-2">
+                        <h3>Risk Over Time</h3>
+                        <div class="mock-graph" id="riskGraph">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+
+                    <div class="card mt-2">
+                        <h3>Previous Scans</h3>
+                        <ul class="history-list mt-1" id="scan-history-list">
+                            <li class="text-secondary">No recent scans.</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <!-- Tools View -->
+                <section id="tools-view" class="content-view hidden">
+                    <h2>Security Tools</h2>
+                    
+                    <!-- Password Analyzer -->
+                    <div class="card mt-2">
+                        <h3>Password Strength Checker</h3>
+                        <input type="password" id="passwordInput" class="w-full mt-1" placeholder="Type a password to analyze..." />
+                        
+                        <div class="mt-2">
+                            <h4>Strength Level: <span id="pass-strength-label">Unknown</span></h4>
+                            <div class="progress-bar mt-1">
+                                <div id="pass-strength-bar" class="progress-fill"></div>
+                            </div>
+                        </div>
+                        <ul id="pass-suggestions" class="recovery-list mt-2"></ul>
+                    </div>
+
+                    <!-- URL Detector -->
+                    <div class="card mt-2">
+                        <h3>Phishing URL Checker</h3>
+                        <div class="search-section mt-1">
+                            <input type="text" id="urlInput" placeholder="https://example.com" />
+                            <button id="urlCheckBtn" class="btn-primary">Analyze URL</button>
+                        </div>
+                        <div id="urlResult" class="mt-2 hidden">
+                            <div id="urlAlert" class="alert"></div>
+                            <ul id="urlReasons" class="recovery-list mt-1"></ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Reports & Support View -->
+                <section id="reports-view" class="content-view hidden">
+                    <h2>Reports & Support</h2>
+                    
+                    <div class="card mt-2">
+                        <h3>Generate Report</h3>
+                        <p class="text-secondary mt-1">Download a PDF version of your latest security scan to keep for your records or share with an IT professional.</p>
+                        
+                        <!-- Simple report preview card -->
+                        <div class="card mt-2" style="background: rgba(0,0,0,0.2); border-color: var(--accent-blue);">
+                            <h4>Report Preview</h4>
+                            <p class="text-secondary mt-1" id="reportPreviewEmail">No recent scan available.</p>
+                            <button id="export-pdf-btn" class="btn-secondary mt-2" disabled>📥 Download Report</button>
+                        </div>
+                    </div>
+
+                    <div class="card mt-2">
+                        <h3>Report Cybercrime</h3>
+                        <p class="text-secondary mt-1">Use the template below to file a formal complaint regarding data theft or online fraud.</p>
+                        
+                        <textarea id="complaintTemplate" rows="6" class="mt-2 w-full custom-textarea" readonly>
+[Your Name]
+[Date]
+
+Subject: Report of Data Breach / Cyber Fraud
+
+Dear Cyber Crime Authority,
+I would like to report an incident regarding a potential data breach associated with my account. Please find the details below:
+- Affected Email/Account: 
+- Date of Notice: 
+- Description of Incident: 
+
+Please advise on the next steps.
+                        </textarea>
+                        
+                        <button class="btn-primary mt-2" onclick="alert('This would integrate with a cybercrime portal API in a real app.')">Submit Report</button>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/dictionary.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/leak-checker.js"></script>
+    <script src="js/tools.js"></script>
+    <script src="js/export.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
